@@ -40,10 +40,8 @@ export default function LiveMap() {
     const p = feature.properties
     return p?.id ? [{ id: String(p.id), title: String(p.title || p.public_reference || 'Open issue'), severity: String(p.severity || 'UNKNOWN'), is_demo: p.is_demo === true }] : []
   }), [issues.data])
-  const demoVisible = (issues.data?.features || []).some(feature => feature.properties?.is_demo || Number(feature.properties?.demo_count) > 0)
   return <main id="main" className="page">
     <PageTitle tag="PUBLIC MAP" title="Live civic map" action={<ActionLink to="/report" variant="primary">Report an issue</ActionLink>}>Explore approved reports, neighbourhoods and destinations. Map records update from the civic API.</PageTitle>
-    {demoVisible && <p className="demo-notice"><strong>DEMO DATA</strong> — Sample reports use approximate locations and illustrative boundaries. They are not verified civic records.</p>}
     <section className="panel stack">
       <div className="map-place-control">
         <label className="field">City<select value={city} onChange={event => {
@@ -61,7 +59,7 @@ export default function LiveMap() {
       <div className="actions">
         <label className="check"><input type="checkbox" checked={infra} onChange={event => setInfra(event.target.checked)} />Infrastructure</label>
         <label className="check"><input type="checkbox" checked={showDestinations} onChange={event => setShowDestinations(event.target.checked)} />Destinations</label>
-        <label className="check"><input type="checkbox" checked={includeDemo} onChange={event => setIncludeDemo(event.target.checked)} />Include sample reports</label>
+        <label className="check"><input type="checkbox" checked={includeDemo} onChange={event => setIncludeDemo(event.target.checked)} />Include all records</label>
         <Badge value={stream.status} />
         <Button variant="ghost" onClick={() => { void issues.refetch(); void destinations.refetch() }}>Refresh records</Button>
       </div>

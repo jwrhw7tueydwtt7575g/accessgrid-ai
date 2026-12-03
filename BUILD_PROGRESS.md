@@ -512,3 +512,13 @@ simplified redundant map captions/area headings. Only marked demo records have
 presentation annotations stripped; real record titles remain untouched.
 Validation: canonical 11 unit tests and 5 browser tests passed; alternate frontend
 6 unit tests passed; TypeScript/production build passed (existing chunk warning).
+
+## 2026-12-03 — Consolidate fictional-data disclosure
+
+Per the user's accepted page-level-disclosure option, removed the canonical
+client's DEMO badges, map banner, popup prefix and homepage demo labels. One
+plain footer statement identifies fictional records and illustrative locations.
+Underlying API flags, stored provenance, descriptions and reference IDs remain
+unchanged. Include all records still controls inclusion of seeded reports.
+Validation: 11 client unit tests, 5 browser tests and TypeScript/build passed;
+existing bundle-size warning remains. This is a presentation-only change.
