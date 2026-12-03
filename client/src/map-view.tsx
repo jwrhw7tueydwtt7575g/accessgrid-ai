@@ -47,6 +47,6 @@ export default function MapView(props: MapProps) {
     <div className={`map-shell ${props.compact ? 'compact' : ''}`}>
       {data && basemap ? <Suspense fallback={<Spinner>Opening map…</Spinner>}><Renderer {...props} focus={focus || props.focus} fitRoute={fit || props.fitRoute} initial={viewport.current || { center: data.center, zoom: data.zoom }} basemap={basemap} tilted={tilted} onViewChange={view => { viewport.current = view }} onUnavailable={() => { setEngine('leaflet'); setNotice('WebGL is unavailable. Showing the Leaflet 2D map instead.') }} /></Suspense> : config.isPending ? <Spinner>Loading map settings…</Spinner> : null}
     </div>
-    <div className="map-caption"><span>● Critical · ● High · ● Medium · ● Low · blue: destinations</span>{basemap?.imagery && <span>{data?.imagery_notice}</span>}<span>Tilt changes the viewing angle; it is not a surveyed 3D terrain model. DEMO pins and area boundaries are illustrative.</span></div>
+    <div className="map-caption"><span>● Critical · ● High · ● Medium · ● Low · blue: destinations</span>{basemap?.imagery && <span>{data?.imagery_notice}</span>}<span>Tilt changes the viewing angle; it is not a surveyed 3D terrain model.</span></div>
   </section>
 }

@@ -1,3 +1,4 @@
+import { displayTitle } from './display-title'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
@@ -33,7 +34,7 @@ export default function LiveMap() {
   const detail = useApi<Issue>(`/map/issues/${encodeURIComponent(selected)}`, !!selected)
   const cities = useApi<City[]>('/cities')
   const places = useApi<Place[]>(endpoint('/map/places', { city_id: city }))
-  const wards = useApi<Page<{ id: string; name: string }>>(endpoint('/wards', { city_id: city, page_size: 200 }), !!city)
+  const wards = useApi<Page<{ id: string; name: string; is_demo?: boolean }>>(endpoint('/wards', { city_id: city, page_size: 200 }), !!city)
   const summary = useApi<unknown>(`/areas/${encodeURIComponent(ward)}/accessibility-summary`, !!ward)
   const issueRows = useMemo(() => (issues.data?.features || []).flatMap(feature => {
     const p = feature.properties
@@ -42,25 +43,25 @@ export default function LiveMap() {
   const demoVisible = (issues.data?.features || []).some(feature => feature.properties?.is_demo || Number(feature.properties?.demo_count) > 0)
   return <main id="main" className="page">
     <PageTitle tag="PUBLIC MAP" title="Live civic map" action={<ActionLink to="/report" variant="primary">Report an issue</ActionLink>}>Explore approved reports, neighbourhoods and destinations. Map records update from the civic API.</PageTitle>
-    {demoVisible && <p className="demo-notice"><strong>DEMO DATA</strong> — Fictional reports around Pune neighbourhoods. Pins and demo area boundaries are approximate; they are not official complaints or verified street conditions.</p>}
+    {demoVisible && <p className="demo-notice"><strong>DEMO DATA</strong> — Sample reports use approximate locations and illustrative boundaries. They are not verified civic records.</p>}
     <section className="panel stack">
       <div className="map-place-control">
         <label className="field">City<select value={city} onChange={event => {
           setCity(event.target.value); setWard(''); setSelected('')
           const item = cities.data?.find(row => row.id === event.target.value)
           if (item?.center_lat != null && item.center_lon != null) setFocus({ lat: item.center_lat, lon: item.center_lon })
-        }}><option value="">All configured cities</option>{cities.data?.map(item => <option key={item.id} value={item.id}>{item.name}{item.is_demo && !/demo/i.test(item.name) ? ' · DEMO' : ''}</option>)}</select></label>
+        }}><option value="">All configured cities</option>{cities.data?.map(item => <option key={item.id} value={item.id}>{displayTitle(item.name, item.is_demo)}</option>)}</select></label>
         <label className="field">Go to neighbourhood<select defaultValue="" key={city} onChange={event => {
           const place = places.data?.find(item => item.id === event.target.value)
           if (place) { setFocus({ lat: place.lat, lon: place.lon }); setSelected('') }
-        }}><option value="">Choose an area</option>{places.data?.map(place => <option key={place.id} value={place.id}>{place.name}</option>)}</select></label>
+        }}><option value="">Choose an area</option>{places.data?.map(place => <option key={place.id} value={place.id}>{displayTitle(place.name, place.is_demo)}</option>)}</select></label>
       </div>
       {(cities.error || places.error) && <Feedback error={cities.error || places.error} retry={() => { void cities.refetch(); void places.refetch() }} />}
       <Filters map />
       <div className="actions">
         <label className="check"><input type="checkbox" checked={infra} onChange={event => setInfra(event.target.checked)} />Infrastructure</label>
         <label className="check"><input type="checkbox" checked={showDestinations} onChange={event => setShowDestinations(event.target.checked)} />Destinations</label>
-        <label className="check"><input type="checkbox" checked={includeDemo} onChange={event => setIncludeDemo(event.target.checked)} />Include DEMO reports</label>
+        <label className="check"><input type="checkbox" checked={includeDemo} onChange={event => setIncludeDemo(event.target.checked)} />Include sample reports</label>
         <Badge value={stream.status} />
         <Button variant="ghost" onClick={() => { void issues.refetch(); void destinations.refetch() }}>Refresh records</Button>
       </div>
@@ -72,7 +73,7 @@ export default function LiveMap() {
           <h2 className="subheading">In this area</h2>
           <p>{issues.data ? `${issues.data.count} ${clustered ? 'map clusters' : 'reports'} in the current view` : 'Loading records…'}</p>
           {issues.data?.truncated && <Feedback>The result limit was reached. Zoom in or narrow your filters to see more records.</Feedback>}
-          <QueryState query={issues}>{issueRows.length ? issueRows.map(row => <Button key={row.id} variant="outline" onClick={() => setSelected(row.id)}>{row.title}{row.is_demo && !row.title.includes('DEMO') ? ' · DEMO' : ''}</Button>) : issues.data?.features.length ? <p>Select a cluster to zoom in, or turn off clustering to browse individual reports.</p> : <Empty>No public issues match this area and these filters.</Empty>}</QueryState>
+          <QueryState query={issues}>{issueRows.length ? issueRows.map(row => <Button key={row.id} variant="outline" onClick={() => setSelected(row.id)}>{displayTitle(row.title, row.is_demo)}</Button>) : issues.data?.features.length ? <p>Select a cluster to zoom in, or turn off clustering to browse individual reports.</p> : <Empty>No public issues match this area and these filters.</Empty>}</QueryState>
           <ActionLink to="/issues">Browse public issues</ActionLink>
         </>}
         {showDestinations && destinations.error && <Feedback error={destinations.error} retry={() => void destinations.refetch()} />}
@@ -81,8 +82,8 @@ export default function LiveMap() {
       <MapView issues={issues.data} destinations={showDestinations ? destinations.data : undefined} infrastructure={infra ? infrastructure.data : undefined} focus={focus} cluster={!clustered} onIssueSelect={setSelected} onBoundsChange={(value, level) => { setBbox(value); setZoom(level) }} />
     </div>
     <div className="map-key" aria-label="Map legend">{Object.entries(severityColors).map(([name, color]) => <span key={name}><i style={{ background: color }} />{titleCase(name)}</span>)}<span><i style={{ background: '#356c85' }} />Destinations</span></div>
-    <section className="panel stack"><h2>Ward / demo area accessibility summary</h2><p>Choose a city and area. Unknown infrastructure remains unknown; demo geometry is not an official ward boundary.</p>
-      {city ? <QueryState query={wards}><label className="field">Filter by ward or demo area<select value={ward} onChange={event => { setWard(event.target.value); setSelected('') }}><option value="">All areas</option>{list(wards.data).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label></QueryState> : <p>Select a city above to inspect its configured areas.</p>}
+    <section className="panel stack"><h2>Area accessibility summary</h2><p>Choose a city and area. Unknown infrastructure remains unknown; demo geometry is not an official ward boundary.</p>
+      {city ? <QueryState query={wards}><label className="field">Filter by area<select value={ward} onChange={event => { setWard(event.target.value); setSelected('') }}><option value="">All areas</option>{list(wards.data).map(item => <option key={item.id} value={item.id}>{displayTitle(item.name, item.is_demo)}</option>)}</select></label></QueryState> : <p>Select a city above to inspect its configured areas.</p>}
       {ward && <QueryState query={summary}><RecordView data={publicImpact(summary.data)} /></QueryState>}
     </section>
   </main>

@@ -1,3 +1,4 @@
+import { displayTitle } from './display-title'
 import type { FeatureCollection, Geometry, Position } from 'geojson'
 import type { GeoPoint } from './types'
 
@@ -38,7 +39,7 @@ export const severityColors: Record<string, string> = { CRITICAL: '#b63850', HIG
 export const lineColors: Record<string, string> = { baseline: '#545d6a', alternative: '#db8119', recommended: '#23776c', infrastructure: '#356c85' }
 export function featureLabel(properties: Record<string, unknown> | null): string {
   const p = properties || {}
-  return [p.is_demo ? 'DEMO' : '', p.title || p.name || p.id || 'Map feature', p.severity, p.status].filter(Boolean).join(' · ')
+  return [p.is_demo ? 'DEMO' : '', displayTitle(String(p.title || p.name || p.id || 'Map feature'), p.is_demo === true), p.severity, p.status].filter(Boolean).join(' · ')
 }
 export function pointBounds(collections: (FeatureCollection | undefined)[]): [number, number][] {
   return collections.flatMap(collection => (collection?.features || []).flatMap(feature => feature.geometry.type === 'Point' ? [[feature.geometry.coordinates[0], feature.geometry.coordinates[1]] as [number, number]] : []))

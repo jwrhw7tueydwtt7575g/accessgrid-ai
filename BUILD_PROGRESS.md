@@ -501,3 +501,14 @@ Added a shared upstream zone and Docker DNS resolution with a ten-second validit
 period, supported by the deployed Nginx 1.27.5. Reference:
 https://nginx.org/en/docs/http/ngx_http_upstream_module.html#resolve .
 Rebuilt frontend; nginx -t passed; canonical client tests: 11 passed.
+
+## 2026-12-03 — Reduce repeated demo annotations
+
+Removed repeated seed prefixes/suffixes from map list titles, neighbourhood/city
+options and public report headings. Kept the single map DEMO notice and record
+badges where records are displayed independently; underlying is_demo flags and
+API data are unchanged. Renamed the map toggle to Include sample reports and
+simplified redundant map captions/area headings. Only marked demo records have
+presentation annotations stripped; real record titles remain untouched.
+Validation: canonical 11 unit tests and 5 browser tests passed; alternate frontend
+6 unit tests passed; TypeScript/production build passed (existing chunk warning).
