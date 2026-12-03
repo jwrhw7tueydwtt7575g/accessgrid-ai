@@ -484,3 +484,20 @@ only existing documented development defaults in README/configuration code.
 No application code changed during publication; prior validation results above
 remain the latest application checks. Authentication uses the existing GitHub
 CLI credential provider; credentials are not embedded in source or remote URLs.
+
+GitHub publication succeeded to the private repository
+https://github.com/jwrhw7tueydwtt7575g/accessgrid-ai on main. GitHub Actions started;
+no completed cloud CI result is claimed here.
+
+### Mapbox activation and proxy restart repair
+
+Configured the user-supplied public Mapbox token only in ignored local .env.
+Browser checks of Mapbox Streets and Satellite Streets both received HTTP 200
+tiles. This supersedes the earlier missing-token limitation for local execution.
+No token was committed. GCP runtime configuration has not been deployed.
+
+Backend recreation exposed stale Nginx upstream DNS (frontend API HTTP 502).
+Added a shared upstream zone and Docker DNS resolution with a ten-second validity
+period, supported by the deployed Nginx 1.27.5. Reference:
+https://nginx.org/en/docs/http/ngx_http_upstream_module.html#resolve .
+Rebuilt frontend; nginx -t passed; canonical client tests: 11 passed.
